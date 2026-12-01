@@ -105,6 +105,15 @@ async function home() {
 					<UBadge v-if="isToday(r.published_at)" label="Aujourd'hui" size="sm" variant="subtle" class="ml-2" />
 				</p>				<template #footer>
 					<div class="flex gap-2">
+						<UButton
+							icon="i-lucide-clapperboard"
+							color="neutral"
+							variant="subtle"
+							class="flex-1 justify-center"
+							title="Page promo"
+							:to="{ name: 'promo', query: { reco: r.id } }"
+							target="_blank"
+						/>
 						<UButton icon="i-lucide-pencil" color="neutral" variant="subtle" class="flex-1 justify-center" @click="openEdit(r)" />
 						<UButton icon="i-lucide-trash-2" color="error" variant="subtle" class="flex-1 justify-center" @click="remove(r)" />
 					</div>
