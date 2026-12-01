@@ -2,7 +2,9 @@
 import { ref, computed, onMounted, nextTick } from 'vue'
 import { useRoute } from 'vue-router'
 import { supabase } from '@/lib/supabase'
-import { getPalette } from '@/lib/palette'
+import { getPalette, tones as makeTones } from '@/lib/palette'
+
+const tones = computed(() => makeTones(bg.value.a))
 
 const TURNS = 3
 const DURATION = 8000 
@@ -22,28 +24,6 @@ const entered = ref(false)
 const settled = ref(false)
 
 const TOTAL = computed(() => 360 * TURNS + 180)
-
-const tones = computed(() => {
-	const [r, g, b] = (bg.value.a.match(/\d+/g) || [30, 27, 24]).map((n) => n / 255)
-	const max = Math.max(r, g, b)
-	const min = Math.min(r, g, b)
-	const d = max - min
-	let h = 0
-	if (d) {
-		if (max === r) h = ((g - b) / d) % 6
-		else if (max === g) h = (b - r) / d + 2
-		else h = (r - g) / d + 4
-	}
-	h = Math.round(h * 60 + 360) % 360
-		const sv = max ? d / max : 0 
-	const sat = Math.round(Math.min(0.7, sv * 1.2) * 100)
-	return {
-		'--back-1': `hsl(${h} ${sat}% 34%)`,
-		'--back-2': `hsl(${h} ${sat}% 20%)`,
-		'--back-edge': `hsl(${h} ${sat}% 48%)`,
-		'--back-text': `hsl(${h} ${Math.min(Math.round(sat * 1.1), 80)}% 72%)`,
-	}
-})
 
 function bezier(x1, y1, x2, y2) {
 	return (x) => {

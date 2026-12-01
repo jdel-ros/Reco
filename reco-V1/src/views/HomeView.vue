@@ -2,7 +2,7 @@
 import { ref, computed, onMounted, onUnmounted, watch, nextTick } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { supabase } from '@/lib/supabase'
-import { getPalette } from '@/lib/palette'
+import { getPalette, tones as makeTones } from '@/lib/palette'
 
 const route = useRoute()
 const router = useRouter()
@@ -213,6 +213,21 @@ const scale = computed(() => 0.5 + 0.5 * Math.sin((Math.PI * flip.value) / 360))
 
 const current = computed(() => recos.value[idx.value])
 
+
+const backBase = ref('rgb(30 27 24)')
+
+watch(
+	current,
+	async (r) => {
+		if (!r?.cover_url) return
+		const p = await getPalette(r.cover_url)
+		if (p) backBase.value = p.a
+	},
+	{ immediate: true },
+)
+
+const tones = computed(() => makeTones(backBase.value))
+
 const dateLabel = computed(() => {
 	const d = current.value?.published_at
 	return d ? new Date(d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' }) : ''
@@ -341,7 +356,7 @@ watch(frontReco, (r) => {
 				<p v-if="!filtered.length" class="text-muted">Aucune reco trouvée.</p>
 			</template>
 		</USlideover>
-		<div v-if="current" class="stage" :style="{ '--bg-a': bg.a, '--bg-b': bg.b }">
+		<div v-if="current" class="stage" :style="{ '--bg-a': bg.a, '--bg-b': bg.b, ...tones }">
 			<div class="card" :style="{ transform: `scale(${scale}) rotateY(${flip}deg)` }">
 				<div class="face front" @click="flipToCard">
 					<img :src="(shuffling ? rollCover : frontReco).cover_url" :alt="frontReco.title"
@@ -431,11 +446,12 @@ watch(frontReco, (r) => {
 	display: flex;
 	flex-direction: column;
 	gap: 0.6rem;
-	padding: 1.5rem;
+	padding: 1.8rem;
 	overflow: auto;
-	background: var(--surface);
-	border: 1px solid var(--border);
+	background: linear-gradient(145deg, var(--back-1), var(--back-2));
 	border-radius: 16px;
+	outline: 2px solid color-mix(in srgb, var(--back-text) 40%, transparent);
+	outline-offset: -0.7rem;
 }
 
 .thumb {
@@ -472,16 +488,20 @@ watch(frontReco, (r) => {
 	display: grid;
 	place-items: center;
 	border-radius: 999px;
-	border: 1px solid var(--border);
-	color: var(--text-muted);
+	border: 1px solid color-mix(in srgb, var(--back-text) 35%, transparent);
+	color: var(--back-text);
 	transition: all 0.2s;
 }
 
-.p-btn:hover,
+.p-btn:hover {
+	background: color-mix(in srgb, var(--back-text) 18%, transparent);
+	border-color: var(--back-text);
+}
+
 .p-btn.on {
-	color: var(--bg);
-	background: var(--accent);
-	border-color: var(--accent);
+	color: var(--back-2);
+	background: var(--back-text);
+	border-color: var(--back-text);
 }
 
 .player {
