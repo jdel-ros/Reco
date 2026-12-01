@@ -331,7 +331,7 @@ watch(frontReco, (r) => {
 						:class="{ rolling: shuffling }" />
 				</div>
 				<div class="face back">
-					<span class="date">{{ dateLabel }}</span>
+					<!-- <span class="date">{{ dateLabel }}</span> -->
 					<img v-if="current.cover_url" :src="current.cover_url" :alt="current.title" class="thumb" />
 					<h1>{{ current.title }}</h1>
 					<p class="artist">{{ current.artist }}</p>
