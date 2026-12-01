@@ -6,7 +6,7 @@ import { getPalette } from '@/lib/palette'
 
 const route = useRoute()
 const router = useRouter()
-const PER = 3 // hauteur de scroll par reco, en écrans
+const PER = 3 
 const bg = ref({ a: '#141210', b: '#141210' })
 const recos = ref([])
 const progress = ref(0)
@@ -41,8 +41,8 @@ onMounted(async () => {
 	window.addEventListener('scroll', onScroll, { passive: true })
 	window.addEventListener('keydown', onKey)
 	window.addEventListener('wheel', cancelAnim, { passive: true })
-	window.addEventListener('touchstart', cancelAnim, { passive: true })
-
+	window.addEventListener('touchstart', cancelAnimTouch, { passive: true })
+	window.addEventListener('touchmove', cancelAnim, { passive: true })
 	const i = recos.value.findIndex((r) => r.id === route.query.reco)
 	await nextTick()
 	if (i > 0) window.scrollTo({ top: i * window.innerHeight * PER, behavior: 'instant' })
@@ -83,7 +83,8 @@ onUnmounted(() => {
 	window.removeEventListener('scroll', onScroll)
 	window.removeEventListener('keydown', onKey)
 	window.removeEventListener('wheel', cancelAnim)
-	window.removeEventListener('touchstart', cancelAnim)
+	window.removeEventListener('touchstart', cancelAnimTouch)
+	window.removeEventListener('touchmove', cancelAnim)	
 	mq?.removeEventListener('change', updateMobile)
 	clearTimeout(bgTimer)
 	clearTimeout(urlTimer)
@@ -125,6 +126,9 @@ let lastUser = 0
 const cancelAnim = () => {
 	cancelled = true
 	lastUser = performance.now()
+}
+const cancelAnimTouch = () => {
+	cancelled = true
 }
 function animateScroll(from, to, duration) {
 	return new Promise((resolve) => {
