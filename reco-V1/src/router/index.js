@@ -21,6 +21,11 @@ const router = createRouter({
             component: () => import('@/views/HomeView.vue'),
             meta: { requiresAuth: false },
         },
+        {
+            path: '/promo',
+            name: 'promo',
+            component: () => import('@/views/PromoView.vue'),
+        },
     ],
 })
 

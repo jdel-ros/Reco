@@ -121,8 +121,11 @@ function onScroll() {
 
 const busy = ref(false)
 let cancelled = false
-const cancelAnim = () => { cancelled = true }
-
+let lastUser = 0
+const cancelAnim = () => {
+	cancelled = true
+	lastUser = performance.now()
+}
 function animateScroll(from, to, duration) {
 	return new Promise((resolve) => {
 		const start = performance.now()
@@ -260,8 +263,18 @@ function toggle(key) {
 	active.value = active.value === key ? null : key
 }
 
-function flipToCard() {
-	window.scrollTo({ top: (idx.value + 0.4) * window.innerHeight * PER, behavior: 'smooth' })
+async function flipToCard() {
+	if (shuffling.value || busy.value) return
+	if (performance.now() - lastUser < 300) return
+
+	const shown = t.value >= 0.5 && idx.value < recos.value.length - 1 ? idx.value + 1 : idx.value
+	const H = window.innerHeight * PER
+	const target = (shown + 0.4) * H
+
+	busy.value = true
+	cancelled = false
+	await animateScroll(window.scrollY, target, Math.max(1400, (Math.abs(target - window.scrollY) / H) * 3000))
+	busy.value = false
 }
 
 watch(frontReco, (r) => {
